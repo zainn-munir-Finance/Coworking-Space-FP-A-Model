@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Co-working plan 2027 · Dashboard</title>
+<meta name="claude:search" content="An interactive monthly dashboard for 2027: members needed versus members expected, revenue, costs and surplus or shortfall for each month, split into dedicated desks and private offices. Pick any month and test renewal percentage, churn and new members with sliders. Also known as a forecast, planning or occupancy dashboard.">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F3F6FA; --card:#FFFFFF; --ink:#12203A; --muted:#5A6B7E; --line:#DCE3EB; --soft:#EEF2F7;
+  --need:#4B5B70; --exp:#17877A; --desk:#3B6FB6; --off:#8A5CB8;
+  --ok:#2A9D5C; --warn:#C9831A; --bad:#D04040;
+  --okbg:#E2F4EA; --warnbg:#FBEFD9; --badbg:#FBE4E2; --adj:#E0A21B; --adjbg:#FEF3D9; --focus:#2B6CB0;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0E1622; --card:#172231; --ink:#E7EEF7; --muted:#9BABBE; --line:#2A3A4D; --soft:#1F2D3F;
+    --need:#9FB1C7; --exp:#4CC4B3; --desk:#7DA6E4; --off:#B891E3;
+    --ok:#4FC486; --warn:#E8A94B; --bad:#F27D77;
+    --okbg:#173A2A; --warnbg:#3F3217; --badbg:#432326; --adj:#EBB24C; --adjbg:#3F3317; --focus:#7DB4F0;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0E1622; --card:#172231; --ink:#E7EEF7; --muted:#9BABBE; --line:#2A3A4D; --soft:#1F2D3F;
+  --need:#9FB1C7; --exp:#4CC4B3; --desk:#7DA6E4; --off:#B891E3;
+  --ok:#4FC486; --warn:#E8A94B; --bad:#F27D77;
+  --okbg:#173A2A; --warnbg:#3F3217; --badbg:#432326; --adj:#EBB24C; --adjbg:#3F3317; --focus:#7DB4F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:24px;line-height:1.2;margin:0}
+h2{font-size:16px;margin:0 0 10px;letter-spacing:.1px}
+h3{font-size:15px;margin:0}
+.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+.ctl-group{display:flex;flex-direction:column;gap:4px}
+.ctl-label{font-size:12px;color:var(--muted);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:8px 12px;cursor:pointer;font-size:14px;color:var(--muted);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:600}
+.seg button:focus-visible,.chip:focus-visible,.btn:focus-visible,.link:focus-visible,input:focus-visible,th button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.numbox{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+.numbox input{border:0;background:transparent;width:96px;padding:8px 0;text-align:right;font-size:14px}
+.numbox span{color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px}
+.btn:hover{background:var(--soft)}
+.btn.warnbtn{border-color:var(--adj);background:var(--adjbg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.verdict{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.45}
+.verdict .dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:7px}
+.adjnote{margin-top:6px;font-size:14px;color:var(--muted)}
+.adjnote b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.k-label{font-size:13px;color:var(--muted);font-weight:600}
+.k-val{font-size:26px;font-weight:700;margin:4px 0 2px;letter-spacing:-.3px}
+.k-sub{font-size:13px;color:var(--muted)}
+.delta{font-size:13px;font-weight:600}
+.pos{color:var(--ok)} .neg{color:var(--bad)}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px 7px;cursor:pointer;text-align:center;position:relative;min-width:0}
+.chip .mn{font-weight:700;font-size:14px;display:block}
+.chip .gp{font-size:12px;color:var(--muted);display:block;margin-top:1px}
+.chip .sd{display:block;height:5px;border-radius:3px;margin:6px 10px 0}
+.chip[aria-pressed="true"]{border:2px solid var(--ink);padding:7px 3px 6px;background:var(--soft)}
+.chip .ed{position:absolute;top:3px;right:5px;font-size:11px;color:var(--adj)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:2px 0 8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.legend i.dash{border-top-style:dashed}
+.legend i.sw{width:12px;height:12px;border:0;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2>.card{margin-bottom:0}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.strip{grid-template-columns:repeat(6,1fr)}}
+.capt{font-size:12px;color:var(--muted);margin:6px 0 0}
+svg text{font-family:inherit}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.yt{border-collapse:collapse;width:100%;min-width:860px;font-size:13.5px}
+.yt th,.yt td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.yt th:first-child,.yt td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;font-weight:600}
+.yt thead th{font-size:13px;color:var(--muted)}
+.yt thead th button{border:0;background:transparent;cursor:pointer;font-weight:700;color:inherit;padding:2px 4px;border-radius:6px}
+.yt tr.sec td{background:var(--soft);font-weight:700;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.yt td.sel,.yt th.sel{background:var(--soft)}
+.yt td.sel:first-child{background:var(--card)}
+.yt tr.tot td{font-weight:700}
+.yt tr.minor td{color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.st-ok{background:var(--okbg);color:var(--ok)} .st-warn{background:var(--warnbg);color:var(--warn)} .st-bad{background:var(--badbg);color:var(--bad)}
+.focuslist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.focusitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);text-align:left;cursor:pointer;display:block;width:100%}
+.focusitem:hover{background:var(--soft)}
+.focusitem b{font-size:15px}
+.focusitem span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px}
+.mtitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mtitle h2{font-size:22px;margin:0}
+.navb{width:36px;height:36px;padding:0;border-radius:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--soft);border-radius:12px;padding:10px 12px}
+.tile .tl{font-size:12.5px;color:var(--muted);font-weight:600}
+.tile .tv{font-size:21px;font-weight:700;margin-top:2px}
+.tile .ts{font-size:12.5px;color:var(--muted)}
+.vs{font-size:12px;color:var(--adj);font-weight:600;margin-left:6px}
+.catcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.cathead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.cathead h3{display:flex;align-items:center;gap:8px}
+.cathead .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cathead .cs{font-size:12.5px;color:var(--muted)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--soft);margin:4px 0 6px}
+.bar i{display:block;height:100%}
+.barleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.barleg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.flow{width:100%;border-collapse:collapse;font-size:14px}
+.flow td{padding:5px 0;border-bottom:1px dashed var(--line)}
+.flow td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.flow tr.sub td:first-child{padding-left:16px;color:var(--muted)}
+.flow tr.sub td:last-child{font-weight:500;color:var(--muted)}
+.flow tr.tot td{border-bottom:0;font-weight:700;padding-top:8px}
+.flow .note{font-size:12.5px;color:var(--muted);font-weight:400}
+.adjhead{margin:14px 0 6px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ctrl{padding:8px 0;border-top:1px solid var(--line)}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.crow label{font-size:14px;font-weight:600}
+.cval{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--card)}
+.cval input{border:0;background:transparent;width:56px;text-align:right;padding:5px 0;font-size:14px;-moz-appearance:textfield}
+.cval input::-webkit-outer-spin-button,.cval input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cval span{color:var(--muted);font-size:13px}
+.ctrl.changed .cval{border-color:var(--adj);background:var(--adjbg)}
+.ctrl input[type=range]{width:100%;margin:8px 0 2px;accent-color:var(--exp)}
+.ctrl.changed input[type=range]{accent-color:var(--adj)}
+.cmeta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
+.hint{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.link{border:0;background:transparent;color:var(--focus);cursor:pointer;padding:2px 4px;font-size:12.5px;text-decoration:underline}
+.link[hidden]{display:none}
+.notes{font-size:13px;color:var(--muted)}
+.notes ul{margin:6px 0 0;padding-left:18px}
+.empty{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Co-working plan 2027</h1>
+      <p class="sub">Dedicated desks and private offices · all money in PKR · members are paid places in the space</p>
+    </div>
+    <div class="controls">
+      <div class="ctl-group"><span class="ctl-label">Goal</span>
+        <div class="seg" id="seg-view"><button data-v="be" aria-pressed="false">Cover costs</button><button data-v="target" aria-pressed="true">Reach target profit</button></div></div>
+      <div class="ctl-group" id="tp-group"><span class="ctl-label">Target profit per month</span>
+        <label class="numbox"><span>PKR</span><input id="target" type="number" min="0" step="10000" inputmode="numeric" aria-label="Target profit per month in PKR"></label></div>
+      <div class="ctl-group"><span class="ctl-label" title="Good = electricity use 5% lower. Bad = 5% higher.">Cost case</span>
+        <div class="seg" id="seg-cost"><button data-c="good" aria-pressed="false">Good</button><button data-c="model" aria-pressed="true">Model</button><button data-c="bad" aria-pressed="false">Bad</button></div></div>
+      <button class="btn" id="resetAll" type="button">Reset all changes</button>
+    </div>
+  </header>
+
+  <section class="card verdict" id="verdict" aria-live="polite"></section>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2>Pick a month</h2>
+    <div class="strip" id="strip"></div>
+    <div class="legend" style="margin-top:10px">
+      <span><i class="sw" style="background:var(--ok)"></i>Covered</span>
+      <span><i class="sw" style="background:var(--warn)"></i>Thin cushion (less than 3 members)</span>
+      <span><i class="sw" style="background:var(--bad)"></i>Short</span>
+      <span>Number under the month = members above (+) or below (−) what is needed. ✎ = you changed something in that month.</span>
+    </div>
+  </section>
+
+  <div class="grid2" style="margin-bottom:14px">
+    <section class="card">
+      <h2>Members needed and members expected</h2>
+      <div class="legend" id="leg1"></div>
+      <div id="chart1"></div>
+      <p class="capt" id="cap1"></p>
+    </section>
+    <section class="card">
+      <h2>Money left over (or missing) each month</h2>
+      <div class="legend" id="leg2"></div>
+      <div id="chart2"></div>
+      <p class="capt" id="cap2"></p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Whole year in one table</h2>
+    <div class="tablewrap" id="yeartable"></div>
+  </section>
+
+  <section class="card">
+    <h2>Where to focus first</h2>
+    <div id="focus"></div>
+  </section>
+
+  <section class="card" id="monthsec">
+    <div class="mhead">
+      <div class="mtitle">
+        <button class="btn navb" id="prev" aria-label="Previous month" type="button">‹</button>
+        <h2 id="mname"></h2>
+        <span class="pill" id="mstatus"></span>
+        <button class="btn navb" id="next" aria-label="Next month" type="button">›</button>
+      </div>
+      <div class="ctl-group"><span class="ctl-label">When I change a number, apply it to</span>
+        <div class="seg" id="seg-apply"><button data-a="this" aria-pressed="true">This month</button><button data-a="onward" aria-pressed="false">This month and after</button><button data-a="all" aria-pressed="false">Every month</button></div></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2" id="cats"></div>
+    <p class="hint" style="margin-top:10px">Members who renew or join stay in the following months, so a change here also moves the months after it. Your changes are only in this dashboard. They do not change the Excel model.</p>
+    <div style="margin-top:8px"><button class="btn" id="resetMonth" type="button">Reset this month to plan</button></div>
+  </section>
+
+  <section class="card notes">
+    <h2>How to read this</h2>
+    <ul>
+      <li><b>Members needed</b> = monthly costs (plus target profit, if chosen) ÷ PKR 13,000 per member.</li>
+      <li><b>Members expected</b> = projected revenue ÷ PKR 13,000. It comes from existing contracts, renewals and new members.</li>
+      <li>Capacity is 100 members: 50 dedicated desks and 50 places in the 13 private offices.</li>
+      <li>Costs come from the plan (utilities, payroll, rent). Marketing, administration, repairs, insurance and taxes are currently zero in the plan.</li>
+      <li>Renewal % is the share of contracts ending this month that renew. Churn is the share of renewed or new members who leave at the end of each month.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const RAW={"price":13000,"buffer":3,"profit":100000,"cost":{"good":[984999.6477,974945.9627,1041713.5873,1137289.2882,1125035.049,1124957.6474,1124945.4048,1124946.9169,1124936.8621,1047493.7787,991908.2901,964087.0818],"model":[999999.6292,989419.3853,1059111.8227,1157612.3364,1146820.5036,1146743.102,1146730.8594,1146732.3715,1146722.3167,1064892.0141,1006381.7127,977098.098],"bad":[1014999.6106,1003892.8079,1076510.0581,1177935.3846,1168605.9582,1168528.5566,1168516.314,1168517.8261,1168507.7713,1082290.2495,1020855.1353,990109.1142]},"desk":{"cap":50,"priceNew":13000,"priceRenew":13000,"roster":[[1,13000],[0,13000],[0,13000],[0,13000],[1,13000],[0,13000],[4,13000],[0,13000],[3,13000],[1,13000],[0,13000],[4,13000],[5,13000],[0,13000],[0,13000],[6,13000],[6,13000],[0,13000],[0,13000],[5,13000],[0,13000],[8,13000],[0,13000],[20,13000],[0,13000],[8,13000],[8,13000],[7,13000],[0,13000],[2,13000],[0,13000],[9,13000],[0,13000],[0,13000],[0,13000],[8,13000],[10,13000],[7,13000],[0,13000],[0,13000]],"renew":[0.5,0.73,0.5,0.7,0.6166666666666667,0.9,0.75,0.8,0.75,0.75,0.75,0.75],"churnR":[0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05],"churnN":[0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05],"newJoin":[2,5,5,5,5,5,5,5,5,5,5,5]},"office":{"cap":50,"priceNew":13000,"priceRenew":13000,"roster":[[2,26000,3],[2,26000,3],[3,39000,4],[3,39000,1],[4,52000,5],[4,52000,7],[2,26000,10],[2,26000,1],[5,65000,1],[8,104000,10],[8,104000,3],[5,65000,3],[2,26000,6]],"renew":[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5],"churnR":[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],"churnN":[0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01],"newJoin":[1,1,1,1,1,1,1,1,1,1,1,1]}};
+/* ---------- engine (mirrors the Excel model) ---------- */
+function runCategory(cfg,inp){
+  const out={ending:[],still:[],renewed:[],notRenewed:[],renewedStart:[],renewedBilled:[],churnR:[],renewedEnd:[],newStart:[],empty1:[],joining:[],newBilled:[],churnN:[],newEnd:[],billed:[],empty:[],occ:[],revExisting:[],revRenewed:[],revNew:[],rev:[]};
+  let rEnd=0,nEnd=0;
+  for(let m=0;m<12;m++){
+    let ending=0,still=0,revEx=0;
+    for(const c of cfg.roster){ if(c.end===m) ending+=c.units; if(c.end>m){still+=c.units;revEx+=c.rent;} }
+    const renewed=ending*inp.renew[m];
+    const rStart=rEnd, rBilled=rStart+renewed, cR=rBilled*inp.churnR[m]; rEnd=rBilled-cR;
+    const nStart=nEnd, empty1=cfg.cap-(still+rBilled+nStart);
+    const joining=Math.min(inp.newJoin[m],Math.max(empty1,0));
+    const nBilled=nStart+joining, cN=nBilled*inp.churnN[m]; nEnd=nBilled-cN;
+    const billed=still+rBilled+nBilled, rRev=rBilled*cfg.priceRenew, nRev=nBilled*cfg.priceNew;
+    const P=(k,v)=>out[k].push(v);
+    P('ending',ending);P('still',still);P('renewed',renewed);P('notRenewed',ending-renewed);P('renewedStart',rStart);P('renewedBilled',rBilled);
+    P('churnR',cR);P('renewedEnd',rEnd);P('newStart',nStart);P('empty1',empty1);P('joining',joining);P('newBilled',nBilled);P('churnN',cN);P('newEnd',nEnd);
+    P('billed',billed);P('empty',cfg.cap-billed);P('occ',billed/cfg.cap);P('revExisting',revEx);P('revRenewed',rRev);P('revNew',nRev);P('rev',revEx+rRev+nRev);
+  }
+  return out;
+}
+function runModel(D,adj,o){
+  const desk=runCategory(D.deskCfg,adj.desk), office=runCategory(D.officeCfg,adj.office), cost=D.cost[o.costCase], months=[];
+  for(let m=0;m<12;m++){
+    const rev=desk.rev[m]+office.rev[m], reqRev=cost[m]+(o.view==='target'?o.target:0);
+    const required=Math.max(0,reqRev/D.price), expected=Math.max(0,rev/D.price), gap=expected-required;
+    months.push({rev,cost:cost[m],reqRev,surplus:rev-reqRev,required,expected,gap,status:gap<0?'short':(gap<D.buffer?'thin':'ok')});
+  }
+  return {desk,office,months};
+}
+/* ---------- data ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const D={price:RAW.price,buffer:RAW.buffer,cost:RAW.cost,
+  deskCfg:{cap:RAW.desk.cap,priceNew:RAW.desk.priceNew,priceRenew:RAW.desk.priceRenew,roster:RAW.desk.roster.map(r=>({end:r[0],units:1,rent:r[1]}))},
+  officeCfg:{cap:RAW.office.cap,priceNew:RAW.office.priceNew,priceRenew:RAW.office.priceRenew,roster:RAW.office.roster.map(r=>({end:r[2],units:r[0],rent:r[1]}))}};
+const CAP=D.deskCfg.cap+D.officeCfg.cap;
+const KEYS=['renew','churnR','churnN','newJoin'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const DEF={desk:{},office:{}};
+for(const c of ['desk','office']) for(const k of KEYS) DEF[c][k]=RAW[c][k].slice();
+const STORE='cw-dash-2027-v1';
+let S={view:'target',target:RAW.profit,costCase:'model',sel:0,apply:'this',adj:clone(DEF)};
+try{
+  const t=localStorage.getItem(STORE);
+  if(t){const o=JSON.parse(t);
+    const okArr=a=>Array.isArray(a)&&a.length===12&&a.every(v=>typeof v==='number'&&isFinite(v));
+    const okAdj=o.adj&&['desk','office'].every(c=>o.adj[c]&&KEYS.every(k=>okArr(o.adj[c][k])));
+    if(okAdj){S.adj=o.adj;}
+    if(o.view==='be'||o.view==='target')S.view=o.view;
+    if(typeof o.target==='number'&&o.target>=0)S.target=o.target;
+    if(['good','model','bad'].includes(o.costCase))S.costCase=o.costCase;
+    if(Number.isInteger(o.sel)&&o.sel>=0&&o.sel<12)S.sel=o.sel;
+  }
+}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+let R,P;
+const optsNow=()=>({view:S.view,target:S.target,costCase:S.costCase});
+function compute(){R=runModel(D,S.adj,optsNow());P=runModel(D,DEF,optsNow());}
+const same=(a,b)=>Math.abs(a-b)<1e-9;
+function changedCount(){let n=0;for(const c of ['desk','office'])for(const k of KEYS)for(let m=0;m<12;m++)if(!same(S.adj[c][k][m],DEF[c][k][m]))n++;return n;}
+function monthChanged(m){for(const c of ['desk','office'])for(const k of KEYS)if(!same(S.adj[c][k][m],DEF[c][k][m]))return true;return false;}
+/* ---------- formatting ---------- */
+const MINUS='\u2212';
+const fInt=n=>Math.round(n).toLocaleString('en-US');
+const fPKR=n=>(n<0?MINUS:'')+'PKR '+fInt(Math.abs(n));
+function fK(n,sign){const a=Math.abs(n);const s=n<0?MINUS:(sign&&n>0?'+':'');
+  if(a>=1e6)return s+(a/1e6).toFixed(2)+'M'; if(a>=1e3)return s+Math.round(a/1e3)+'k'; return s+Math.round(a);}
+function fM(x){if(Math.abs(x-Math.round(x))<0.05)return String(Math.round(x));return x.toFixed(1);}
+function fG(x){const v=Math.abs(x)<0.05?0:x;return (v>0?'+':v<0?MINUS:'')+fM(Math.abs(v));}
+const fPct=x=>Math.round(x*100)+'%';
+const stTxt={ok:'Covered',thin:'Thin cushion',short:'Short'};
+const stCls={ok:'st-ok',thin:'st-warn',short:'st-bad'};
+const stVar={ok:'var(--ok)',thin:'var(--warn)',short:'var(--bad)'};
+const stShort={ok:'Covered',thin:'Thin',short:'Short'};
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+/* ---------- render: top ---------- */
+function renderTop(){
+  document.querySelectorAll('#seg-view button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.view)));
+  document.querySelectorAll('#seg-cost button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===S.costCase)));
+  document.querySelectorAll('#seg-apply button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===S.apply)));
+  $('tp-group').style.display=S.view==='target'?'':'none';
+  if(document.activeElement!==$('target'))$('target').value=S.target;
+  const n=changedCount(), b=$('resetAll');
+  b.disabled=n===0; b.style.opacity=n===0?.5:1; b.textContent=n?`Reset all changes (${n})`:'Reset all changes';
+}
+function renderVerdict(){
+  const ms=R.months, shortN=ms.filter(m=>m.status==='short').length, thinN=ms.filter(m=>m.status==='thin').length;
+  let worst=0,thinnest=0; ms.forEach((m,i)=>{if(m.gap<ms[worst].gap)worst=i;});
+  const goal=S.view==='target'?`reach a profit of ${fPKR(S.target)} a month`:'cover all costs';
+  let txt,col;
+  if(shortN===0){thinnest=worst; txt=`Every month can ${goal}. The tightest month is <b>${MONL[worst]}</b>, with a cushion of ${fM(ms[worst].gap)} members.`; col=thinN?'var(--warn)':'var(--ok)';}
+  else{txt=`To ${goal}, <b>${shortN} of 12 months ${shortN===1?'is':'are'} short</b>. The biggest gap is <b>${MONL[worst]}</b>: ${fM(-ms[worst].gap)} members short.`; col='var(--bad)';}
+  const n=changedCount();
+  const adj=n?`<div class="adjnote">You are looking at <b>your adjusted numbers</b> (${n} change${n>1?'s':''}). Where it matters, the original plan is shown as “plan”.</div>`:'';
+  $('verdict').innerHTML=`<span class="dot" style="background:${col}"></span><div>${txt}${adj}</div>`;
+}
+function dlt(now,base,fmt,goodUp=true){
+  const d=now-base; if(Math.abs(d)<0.5)return '';
+  const up=d>0; const good=up===goodUp;
+  return `<div class="delta ${good?'pos':'neg'}">${up?'▲':'▼'} ${fmt(Math.abs(d))} vs plan</div>`;
+}
+function renderKPIs(){
+  const ms=R.months, pm=P.months;
+  const rev=sum(ms.map(m=>m.rev)), prev=sum(pm.map(m=>m.rev)), req=sum(ms.map(m=>m.reqRev)), sur=rev-req, psur=prev-sum(pm.map(m=>m.reqRev));
+  const cnt={ok:0,thin:0,short:0}; ms.forEach(m=>cnt[m.status]++);
+  const occ=m=>(R.desk.billed[m]+R.office.billed[m])/CAP;
+  const avgAll=sum(ms.map((_,i)=>occ(i)))/12, avgD=sum(R.desk.occ)/12, avgO=sum(R.office.occ)/12;
+  const pAvgAll=sum(pm.map((_,i)=>(P.desk.billed[i]+P.office.billed[i])/CAP))/12;
+  let worst=0; ms.forEach((m,i)=>{if(m.gap<ms[worst].gap)worst=i;});
+  const goalWord=S.view==='target'?'needed for the goal':'costs';
+  $('kpis').innerHTML=`
+   <div class="kpi"><div class="k-label">Revenue, 12 months</div><div class="k-val">PKR ${fK(rev)}</div><div class="k-sub">Desks ${fK(sum(R.desk.rev))} · Offices ${fK(sum(R.office.rev))}</div>${dlt(rev,prev,v=>'PKR '+fK(v))}</div>
+   <div class="kpi"><div class="k-label">${S.view==='target'?'Over or under the goal':'Profit or loss'}, 12 months</div><div class="k-val ${sur>=0?'pos':'neg'}">${sur>=0?'+':MINUS}PKR ${fK(Math.abs(sur))}</div><div class="k-sub">Revenue ${fK(rev)} vs ${goalWord} ${fK(req)}</div>${dlt(sur,psur,v=>'PKR '+fK(v))}</div>
+   <div class="kpi"><div class="k-label">Months covered</div><div class="k-val">${cnt.ok} of 12</div><div class="k-sub">${cnt.thin} thin · ${cnt.short} short</div></div>
+   <div class="kpi"><div class="k-label">Average occupancy</div><div class="k-val">${fPct(avgAll)}</div><div class="k-sub">Desks ${fPct(avgD)} · Offices ${fPct(avgO)}</div>${dlt(avgAll*100,pAvgAll*100,v=>v.toFixed(1)+' pts')}</div>
+   <div class="kpi"><div class="k-label">Biggest gap</div><div class="k-val ${ms[worst].gap<0?'neg':'pos'}">${MON[worst]}: ${fG(ms[worst].gap)}</div><div class="k-sub">members vs needed</div></div>`;
+}
+function renderStrip(){
+  $('strip').innerHTML=R.months.map((m,i)=>`<button class="chip" data-m="${i}" aria-pressed="${i===S.sel}" aria-label="${MONL[i]}: ${stTxt[m.status]}, ${fG(m.gap)} members">
+    ${monthChanged(i)?'<span class="ed" title="You changed numbers in this month">✎</span>':''}<span class="mn">${MON[i]}</span><span class="gp">${fG(m.gap)}</span><span class="sd" style="background:${stVar[m.status]}"></span></button>`).join('');
+}
+/* ---------- charts ---------- */
+function niceStep(range){const s=range/5;const p=Math.pow(10,Math.floor(Math.log10(s)));const f=s/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;}
+function chart1(){
+  const el=$('chart1'), w=Math.max(300,el.clientWidth||600), h=w<520?260:320, pad={l:42,r:12,t:12,b:30}, iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  const ms=R.months, pm=P.months;
+  const all=[...ms.map(m=>m.required),...ms.map(m=>m.expected),...pm.map(m=>m.expected)];
+  const lo=Math.floor((Math.min(...all)-4)/5)*5, hi=Math.ceil((Math.max(...all)+4)/5)*5;
+  const x=i=>pad.l+iw*(i+.5)/12, y=v=>pad.t+ih*(1-(v-lo)/(hi-lo));
+  let g='';
+  for(let v=lo;v<=hi;v+=5){g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`;}
+  if(CAP>=lo&&CAP<=hi)g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y(CAP)}" y2="${y(CAP)}" stroke="var(--muted)" stroke-dasharray="2 4"/><text x="${w-pad.r}" y="${y(CAP)-4}" text-anchor="end" font-size="12" fill="var(--muted)">Capacity ${CAP}</text>`;
+  for(let i=0;i<11;i++){
+    const a=ms[i],b=ms[i+1],neg=(a.gap+b.gap)/2<0;
+    g+=`<polygon points="${x(i)},${y(a.required)} ${x(i+1)},${y(b.required)} ${x(i+1)},${y(b.expected)} ${x(i)},${y(a.expected)}" fill="${neg?'var(--bad)':'var(--ok)'}" opacity=".16"/>`;
+  }
+  const line=(arr,k)=>arr.map((m,i)=>`${i?'L':'M'}${x(i)},${y(m[k])}`).join('');
+  if(changedCount()) g+=`<path d="${line(pm,'expected')}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 4" opacity=".8"/>`;
+  g+=`<path d="${line(ms,'required')}" fill="none" stroke="var(--need)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  g+=`<path d="${line(ms,'expected')}" fill="none" stroke="var(--exp)" stroke-width="3.2" stroke-linejoin="round"/>`;
+  ms.forEach((m,i)=>{
+    const sel=i===S.sel;
+    if(sel)g+=`<rect x="${x(i)-iw/24}" y="${pad.t}" width="${iw/12}" height="${ih}" fill="var(--ink)" opacity=".06"/>`;
+    g+=`<circle cx="${x(i)}" cy="${y(m.expected)}" r="${sel?7:4.5}" fill="${stVar[m.status]}" stroke="var(--card)" stroke-width="2"/>`;
+    g+=`<text x="${x(i)}" y="${h-9}" text-anchor="middle" font-size="12.5" fill="${sel?'var(--ink)':'var(--muted)'}" font-weight="${sel?700:400}">${MON[i]}</text>`;
+  });
+  ms.forEach((m,i)=>{g+=`<rect data-m="${i}" x="${x(i)-iw/24}" y="${pad.t}" width="${iw/12}" height="${ih+pad.b}" fill="transparent" style="cursor:pointer"><title>${MONL[i]}: needed ${fM(m.required)}, expected ${fM(m.expected)}</title></rect>`;});
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Line chart of members needed and expected for each month">${g}</svg>`;
+  $('leg1').innerHTML=`<span><i style="border-color:var(--need)" class="dash"></i>Members needed</span><span><i style="border-color:var(--exp)"></i>Members expected</span>${changedCount()?'<span><i style="border-color:var(--muted)" class="dash"></i>Expected in the original plan</span>':''}<span><i class="sw" style="background:var(--bad);opacity:.4"></i>Short</span><span><i class="sw" style="background:var(--ok);opacity:.4"></i>Above need</span>`;
+  $('cap1').textContent=`The vertical axis starts at ${lo}, not at 0, so the gaps are easier to see.`;
+}
+function chart2(){
+  const el=$('chart2'), w=Math.max(300,el.clientWidth||600), h=w<520?260:320, pad={l:52,r:10,t:16,b:30}, iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  const ms=R.months, vals=ms.map(m=>m.surplus);
+  let lo=Math.min(0,...vals), hi=Math.max(0,...vals); const st=niceStep((hi-lo)||1); lo=Math.floor(lo/st)*st; hi=Math.ceil(hi/st)*st; if(hi===lo)hi=lo+st;
+  const x=i=>pad.l+iw*(i+.5)/12, y=v=>pad.t+ih*(1-(v-lo)/(hi-lo)), bw=Math.min(36,iw/12*.62);
+  let g='';
+  for(let v=lo;v<=hi+1e-6;v+=st){g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v)<1e-6?'var(--muted)':'var(--line)'}"/><text x="${pad.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${fK(v)}</text>`;}
+  ms.forEach((m,i)=>{
+    const sel=i===S.sel, y0=y(0), y1=y(m.surplus), top=Math.min(y0,y1), hh=Math.max(1,Math.abs(y1-y0));
+    if(sel)g+=`<rect x="${x(i)-iw/24}" y="${pad.t}" width="${iw/12}" height="${ih}" fill="var(--ink)" opacity=".06"/>`;
+    g+=`<rect x="${x(i)-bw/2}" y="${top}" width="${bw}" height="${hh}" rx="3" fill="${m.surplus>=0?'var(--ok)':'var(--bad)'}" opacity="${sel?1:.85}"/>`;
+    if(w>=560)g+=`<text x="${x(i)}" y="${m.surplus>=0?top-4:top+hh+13}" text-anchor="middle" font-size="12" fill="var(--muted)">${fK(m.surplus,true)}</text>`;
+    g+=`<text x="${x(i)}" y="${h-9}" text-anchor="middle" font-size="12.5" fill="${sel?'var(--ink)':'var(--muted)'}" font-weight="${sel?700:400}">${MON[i]}</text>`;
+    g+=`<rect data-m="${i}" x="${x(i)-iw/24}" y="${pad.t}" width="${iw/12}" height="${ih+pad.b}" fill="transparent" style="cursor:pointer"><title>${MONL[i]}: ${fPKR(m.surplus)}</title></rect>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Bar chart of money over or under the goal for each month">${g}</svg>`;
+  $('leg2').innerHTML=`<span><i class="sw" style="background:var(--ok)"></i>Revenue above ${S.view==='target'?'what the goal needs':'costs'}</span><span><i class="sw" style="background:var(--bad)"></i>Revenue below</span>`;
+  $('cap2').textContent=S.view==='target'?`Goal each month = costs + target profit of ${fPKR(S.target)}.`:'Goal each month = costs only (break-even).';
+}
+/* ---------- year table ---------- */
+function renderTable(){
+  const ms=R.months, sel=i=>i===S.sel?' class="sel"':'';
+  const money=v=>fK(v);
+  let h=`<table class="yt"><thead><tr><th>PKR</th>${MON.map((n,i)=>`<th${sel(i)}><button data-m="${i}" aria-label="Open ${MONL[i]}">${n}</button></th>`).join('')}<th>Year</th></tr></thead><tbody>`;
+  const withTotal=(label,fn,totalVal,cls='')=>`<tr class="${cls}"><td>${label}</td>${ms.map((m,i)=>`<td${sel(i)}>${fn(m,i)}</td>`).join('')}<td>${totalVal}</td></tr>`;
+  h+=`<tr class="sec"><td colspan="14">Money</td></tr>`;
+  h+=withTotal('Revenue: dedicated desks',(m,i)=>money(R.desk.rev[i]),money(sum(R.desk.rev)));
+  h+=withTotal('Revenue: private offices',(m,i)=>money(R.office.rev[i]),money(sum(R.office.rev)));
+  h+=withTotal('Total revenue',m=>money(m.rev),money(sum(ms.map(m=>m.rev))),'tot');
+  h+=withTotal(S.view==='target'?'Costs + target profit':'Costs',m=>money(m.reqRev),money(sum(ms.map(m=>m.reqRev))));
+  h+=withTotal('Over / under',m=>`<span class="${m.surplus>=0?'pos':'neg'}">${fK(m.surplus,true)}</span>`,`<span class="${sum(ms.map(m=>m.surplus))>=0?'pos':'neg'}">${fK(sum(ms.map(m=>m.surplus)),true)}</span>`,'tot');
+  h+=`<tr class="sec"><td colspan="14">Members</td></tr>`;
+  h+=withTotal('Members needed',m=>fM(m.required),'');
+  h+=withTotal('Members expected',m=>fM(m.expected),'');
+  h+=withTotal('Gap',m=>`<span class="${m.gap>=0?'pos':'neg'}">${fG(m.gap)}</span>`,'','tot');
+  h+=`<tr><td>Status</td>${ms.map((m,i)=>`<td${sel(i)}><span class="pill ${stCls[m.status]}">${stShort[m.status]}</span></td>`).join('')}<td></td></tr>`;
+  h+=`<tr class="sec"><td colspan="14">Risk and room</td></tr>`;
+  h+=withTotal('Desk contracts ending',(m,i)=>fM(R.desk.ending[i]),fM(sum(R.desk.ending)),'minor');
+  h+=withTotal('Office members ending',(m,i)=>fM(R.office.ending[i]),fM(sum(R.office.ending)),'minor');
+  h+=withTotal('Desk occupancy',(m,i)=>fPct(R.desk.occ[i]),fPct(sum(R.desk.occ)/12),'minor');
+  h+=withTotal('Office occupancy',(m,i)=>fPct(R.office.occ[i]),fPct(sum(R.office.occ)/12),'minor');
+  $('yeartable').innerHTML=h+'</tbody></table>';
+}
+function renderFocus(){
+  const list=R.months.map((m,i)=>({m,i})).filter(o=>o.m.status==='short').sort((a,b)=>a.m.gap-b.m.gap).slice(0,6);
+  if(!list.length){const t=R.months.map((m,i)=>({m,i})).sort((a,b)=>a.m.gap-b.m.gap)[0];
+    $('focus').innerHTML=`<p class="empty">No month is short. The tightest one is <b>${MONL[t.i]}</b> (cushion ${fM(t.m.gap)} members). Keep an eye on renewals before it.</p>`;return;}
+  $('focus').innerHTML=`<div class="focuslist">${list.map(({m,i})=>{
+    const need=Math.ceil(-m.gap-1e-9), end=R.desk.ending[i]+R.office.ending[i];
+    return `<button class="focusitem" data-m="${i}"><b>${MONL[i]}: ${fM(-m.gap)} members short</b><span>About ${need} more members, or ${fPKR(-m.surplus)} more revenue, closes it.</span><span>${fM(end)} members’ contracts end this month.</span></button>`;}).join('')}</div>
+    <p class="capt">Sorted from the biggest gap. Click a month to open it and test renewals and new members.</p>`;
+}
+/* ---------- month section ---------- */
+const CATS=[{id:'desk',name:'Dedicated desks',color:'var(--desk)',cfg:()=>D.deskCfg,sub:'chairs'},{id:'office',name:'Private offices',color:'var(--off)',cfg:()=>D.officeCfg,sub:'13 offices'}];
+const CTL={
+  renew:{label:'Renewal %',help:'Share of the contracts ending this month that renew.',min:0,max:100,step:1,unit:'%',mult:100},
+  churnR:{label:'Churn: renewed members',help:'Share of renewed members who leave at the end of each month.',min:0,max:30,step:.5,unit:'%',mult:100},
+  churnN:{label:'Churn: new members',help:'Share of new members who leave at the end of each month.',min:0,max:30,step:.5,unit:'%',mult:100},
+  newJoin:{label:'New members joining',help:'New members who sign up this month (limited by empty places).',min:0,max:20,step:1,unit:'',mult:1}
+};
+function ctlHTML(cat,k,m){
+  const c=CTL[k], v=S.adj[cat][k][m], p=DEF[cat][k][m], ch=!same(v,p), id=`c-${cat}-${k}`;
+  const dv=+(v*c.mult).toFixed(2), dp=+(p*c.mult).toFixed(2);
+  let hint=c.help;
+  if(k==='renew'&&R[cat].ending[m]===0)hint='No contracts end in this month, so this has no effect here. It still works if you apply it to later months.';
+  return `<div class="ctrl${ch?' changed':''}" data-cat="${cat}" data-k="${k}">
+    <div class="crow"><label for="${id}">${c.label}</label><span class="cval"><input type="number" id="${id}-n" min="${c.min}" max="${c.max}" step="${c.step}" value="${dv}" inputmode="decimal" aria-label="${c.label}"><span>${c.unit}</span></span></div>
+    <input type="range" id="${id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${Math.min(c.max,dv)}" aria-label="${c.label} slider">
+    <div class="cmeta"><span>Plan: <b>${dp}${c.unit}</b></span><button class="link" data-reset="1" ${ch?'':'hidden'} type="button">Back to plan</button></div>
+    <p class="hint">${hint}</p></div>`;
+}
+function buildMonthShell(){
+  $('cats').innerHTML=CATS.map(c=>`<article class="catcard"><div class="cathead"><h3><span class="sw" style="background:${c.color}"></span>${c.name}</h3><span class="cs" id="cs-${c.id}"></span></div>
+    <div id="flow-${c.id}"></div>
+    <div class="adjhead"><span>Change the numbers for ${MONL[S.sel]}</span></div>
+    <div id="ctl-${c.id}">${KEYS.map(k=>ctlHTML(c.id,k,S.sel)).join('')}</div></article>`).join('');
+}
+function renderMonth(){
+  const m=S.sel, mm=R.months[m], pmm=P.months[m];
+  $('mname').textContent=`${MONL[m]} 2027`;
+  const sp=$('mstatus'); sp.className='pill '+stCls[mm.status]; sp.textContent=stTxt[mm.status];
+  const vs=(a,b,f)=>Math.abs(a-b)>=0.05?`<span class="vs">plan ${f(b)}</span>`:'';
+  const need=mm.gap<0?`About ${Math.ceil(-mm.gap-1e-9)} more members close the gap.`:`Cushion of ${fM(mm.gap)} members.`;
+  $('tiles').innerHTML=`
+   <div class="tile"><div class="tl">Members needed</div><div class="tv">${fM(mm.required)}</div><div class="ts">${S.view==='target'?'to reach the target':'to cover costs'}</div></div>
+   <div class="tile"><div class="tl">Members expected</div><div class="tv">${fM(mm.expected)}${vs(mm.expected,pmm.expected,fM)}</div><div class="ts">desks + offices</div></div>
+   <div class="tile"><div class="tl">Gap</div><div class="tv ${mm.gap>=0?'pos':'neg'}">${fG(mm.gap)}</div><div class="ts">${need}</div></div>
+   <div class="tile"><div class="tl">Revenue</div><div class="tv">${fK(mm.rev)}${vs(mm.rev,pmm.rev,fK)}</div><div class="ts">needed ${fK(mm.reqRev)}</div></div>
+   <div class="tile"><div class="tl">Over / under</div><div class="tv ${mm.surplus>=0?'pos':'neg'}">${fK(mm.surplus,true)}${vs(mm.surplus,pmm.surplus,v=>fK(v,true))}</div><div class="ts">PKR this month</div></div>`;
+  for(const c of CATS){
+    const r=R[c.id], p=P[c.id], cap=c.cfg().cap, inp=S.adj[c.id];
+    const seg=(v,col,op)=>`<i style="width:${Math.max(0,v)/cap*100}%;background:${col};opacity:${op}"></i>`;
+    $('cs-'+c.id).textContent=`${fM(r.billed[m])} of ${cap} members · ${fPct(r.occ[m])}`;
+    const planned=inp.newJoin[m], limited=r.joining[m]<planned-0.05;
+    $('flow-'+c.id).innerHTML=`
+     <div class="bar" aria-hidden="true">${seg(r.still[m],c.color,1)}${seg(r.renewedBilled[m],c.color,.6)}${seg(r.newBilled[m],c.color,.32)}</div>
+     <div class="barleg"><span><b style="background:${c.color}"></b>Existing</span><span><b style="background:${c.color};opacity:.6"></b>Renewed</span><span><b style="background:${c.color};opacity:.32"></b>New</span><span><b style="background:var(--soft);border:1px solid var(--line)"></b>Empty</span></div>
+     <table class="flow"><tbody>
+      <tr><td>Existing contracts still running</td><td>${fM(r.still[m])}${vs(r.still[m],p.still[m],fM)}</td></tr>
+      <tr><td>Contracts ending this month</td><td>${fM(r.ending[m])}</td></tr>
+      <tr class="sub"><td>renew (${fPct(inp.renew[m])})</td><td>${fM(r.renewed[m])}</td></tr>
+      <tr class="sub"><td>do not renew, place becomes empty</td><td>${fM(r.notRenewed[m])}</td></tr>
+      <tr><td>Renewed members paying</td><td>${fM(r.renewedBilled[m])}${vs(r.renewedBilled[m],p.renewedBilled[m],fM)}</td></tr>
+      <tr><td>New members paying</td><td>${fM(r.newBilled[m])}${vs(r.newBilled[m],p.newBilled[m],fM)}</td></tr>
+      <tr class="sub"><td>joined this month${limited?` <span class="note">(planned ${fM(planned)}, no more room)</span>`:''}</td><td>${fM(r.joining[m])}</td></tr>
+      <tr class="sub"><td>leave at the end of this month</td><td>${fM(r.churnR[m]+r.churnN[m])}</td></tr>
+      <tr class="tot"><td>Members paying</td><td>${fM(r.billed[m])}${vs(r.billed[m],p.billed[m],fM)}</td></tr>
+      <tr><td>Empty places</td><td>${fM(r.empty[m])}</td></tr>
+      <tr><td>Revenue</td><td>${fPKR(r.rev[m])}${vs(r.rev[m],p.rev[m],v=>fK(v))}</td></tr>
+     </tbody></table>`;
+  }
+}
+function syncCtlUI(cat,k,ctrl){
+  const m=S.sel, c=CTL[k], v=S.adj[cat][k][m], ch=!same(v,DEF[cat][k][m]);
+  ctrl.classList.toggle('changed',ch);
+  const dv=+(v*c.mult).toFixed(2);
+  const num=ctrl.querySelector('input[type=number]'), rng=ctrl.querySelector('input[type=range]');
+  if(document.activeElement!==num)num.value=dv;
+  if(document.activeElement!==rng)rng.value=Math.min(c.max,dv);
+  ctrl.querySelector('[data-reset]').hidden=!ch;
+}
+function setValue(cat,k,val){
+  const c=CTL[k]; let v=Math.min(c.max,Math.max(c.min,val))/c.mult;
+  const from=S.sel, idx=S.apply==='this'?[from]:S.apply==='onward'?Array.from({length:12-from},(_,i)=>from+i):Array.from({length:12},(_,i)=>i);
+  idx.forEach(i=>{S.adj[cat][k][i]=v;});
+}
+/* ---------- orchestration ---------- */
+function refresh(){compute();renderTop();renderVerdict();renderKPIs();renderStrip();chart1();chart2();renderTable();renderFocus();renderMonth();save();}
+function selectMonth(m){S.sel=Math.max(0,Math.min(11,m));buildMonthShell();refresh();}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='target'){const v=parseFloat(t.value);if(isFinite(v)&&v>=0){S.target=v;refresh();}return;}
+  const ctrl=t.closest&&t.closest('.ctrl'); if(!ctrl)return;
+  const cat=ctrl.dataset.cat,k=ctrl.dataset.k; const v=parseFloat(t.value); if(!isFinite(v))return;
+  setValue(cat,k,v); syncCtlUI(cat,k,ctrl);
+  // other months may have changed too: refresh sliders for the visible month only
+  refresh();
+});
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const mEl=t.closest('[data-m]'); if(mEl&&!t.closest('.ctrl')){selectMonth(parseInt(mEl.dataset.m,10));if(mEl.closest('.focusitem'))$('monthsec').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const v=t.closest('#seg-view button'); if(v){S.view=v.dataset.v;refresh();return;}
+  const c=t.closest('#seg-cost button'); if(c){S.costCase=c.dataset.c;refresh();return;}
+  const a=t.closest('#seg-apply button'); if(a){S.apply=a.dataset.a;refresh();return;}
+  const rs=t.closest('[data-reset]'); if(rs){const ctrl=rs.closest('.ctrl');const cat=ctrl.dataset.cat,k=ctrl.dataset.k;
+    const mult=CTL[k].mult; const i0=S.sel; const plan=DEF[cat][k][i0];
+    const idx=S.apply==='this'?[i0]:S.apply==='onward'?Array.from({length:12-i0},(_,i)=>i0+i):Array.from({length:12},(_,i)=>i);
+    idx.forEach(i=>{S.adj[cat][k][i]=DEF[cat][k][i];});
+    syncCtlUI(cat,k,ctrl);ctrl.querySelector('input[type=number]').value=+(plan*mult).toFixed(2);ctrl.querySelector('input[type=range]').value=Math.min(CTL[k].max,+(plan*mult).toFixed(2));refresh();return;}
+  if(t.closest('#prev')){selectMonth(S.sel-1);return;}
+  if(t.closest('#next')){selectMonth(S.sel+1);return;}
+  if(t.closest('#resetMonth')){for(const cat of ['desk','office'])for(const k of KEYS)S.adj[cat][k][S.sel]=DEF[cat][k][S.sel];buildMonthShell();refresh();return;}
+  if(t.closest('#resetAll')){
+    const b=$('resetAll');
+    if(b.dataset.armed){S.adj=clone(DEF);delete b.dataset.armed;buildMonthShell();refresh();}
+    else if(changedCount()){b.dataset.armed='1';b.classList.add('warnbtn');b.textContent='Click again to confirm';setTimeout(()=>{delete b.dataset.armed;b.classList.remove('warnbtn');renderTop();},3500);}
+  }
+});
+let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{chart1();chart2();},120);});
+compute(); buildMonthShell(); refresh();
+</script>
+</body>
+</html>

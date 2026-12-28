@@ -11,6 +11,7 @@ The model helps management see the financial position of the business, forecast 
 1. **Watch the walkthrough video:** https://drive.google.com/file/d/1G8pvYBoG43t_HJp1BXw5ifITDXDQL_6J/view?usp=drive_link
 2. **Open the Excel model:** [FPA Model.xlsx](Excel%20Model/FPA%20Model.xlsx). Click the link, then the download icon on the right. Start with the Investor Summary sheet.
 3. **Open the interactive dashboard:** [View the live dashboard](https://zainn-munir-finance.github.io/Coworking-Space-FP-A-Model/Co-working%20plan%202027%20dashboard.html)
+Use this link to view the dashboard. The HTML file in the list above contains only the code.
 
 ## What the Model Covers
 

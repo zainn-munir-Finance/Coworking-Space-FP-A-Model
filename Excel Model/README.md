@@ -2,7 +2,7 @@
 
 Files in this folder:
 
-- FPA_Model.xlsx: the full financial model (illustrative figures, not actual business data).
+- FPA Model.xlsx: the full financial model (illustrative figures, not actual business data).
 - Co-working plan 2027 dashboard.html: an interactive dashboard. Download the file and open it in a browser.
 
 ## Sheets in the Excel model

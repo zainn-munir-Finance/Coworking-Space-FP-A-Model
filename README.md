@@ -6,6 +6,12 @@ A Financial Planning & Analysis (FP&A) model for a coworking space with 2027 mon
 
 The model helps management see the financial position of the business, forecast revenue and expenses, find months in which membership falls short of the break-even level, and test the effect of different assumptions.
 
+## Review in This Order
+
+1. **Watch the walkthrough video** (it explains the model and the results): https://drive.google.com/file/d/1G8pvYBoG43t_HJp1BXw5ifITDXDQL_6J/view?usp=drive_link
+2. **Open the Excel model:** [FPA_Model_titled.xlsx](Excel%20Model/FPA_Model_titled.xlsx). Click the link, then the download icon on the right of the page. Start with the Break-even sheet.
+3. **Open the dashboard:** [Co-working plan 2027 dashboard.html](Excel%20Model/Co-working%20plan%202027%20dashboard.html). Download the file and open it in a browser.
+
 ## Screenshots
 
 ![Break-even sheet](breakeven.png)
@@ -30,12 +36,6 @@ The model helps management see the financial position of the business, forecast 
 **Management dashboard**
 - Monthly view of members needed against members expected.
 - Revenue, costs, and surplus or shortfall for each month.
-
-## Files
-
-- Excel Model/FPA_Model_titled.xlsx: the full financial model.
-- Excel Model/Co-working plan 2027 dashboard.html: an interactive dashboard. Download the file and open it in a browser.
-- Presentation: the link to the project presentation is in this folder.
 
 ## Tools
 

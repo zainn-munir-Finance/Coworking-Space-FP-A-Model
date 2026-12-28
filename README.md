@@ -1,46 +1,47 @@
-# FP&A Model – Coworking Space Business
+# FP&A Model: Coworking Space Business
 
-## Project Overview
+A Financial Planning & Analysis (FP&A) model for a coworking space with 2027 monthly projections. All figures are illustrative and are not actual business data.
 
-This project demonstrates the development of a Financial Planning & Analysis (FP&A) model for a coworking space business.
+## Objective
 
-The objective is to help management understand the business's financial position, forecast future performance, identify potential financial gaps, and make informed business decisions.
+The model helps management see the financial position of the business, forecast revenue and expenses, find months in which membership falls short of the break-even level, and test the effect of different assumptions.
 
-## Key Features
+## Screenshots
 
-### 1. Financial Forecasting
-- Monthly revenue projections.
-- Membership and occupancy forecasting.
-- Operating expense projections.
-- Profitability analysis.
+![Break-even sheet](breakeven.png)
+![Management dashboard](dashboard.png)
 
-### 2. Break-Even Analysis
-- Monthly break-even calculations.
-- Minimum membership requirements.
-- Revenue and cost analysis.
+## What the Model Covers
 
-### 3. Scenario Analysis
-- Base-case, upside and downside scenarios.
-- Impact of changing business assumptions.
-- What-if analysis for management decisions.
+**Forecasting**
+- Monthly revenue for dedicated desks and private offices.
+- Seat forecast based on contract end dates, renewal rates, and new members.
+- Monthly operating expenses by category, and a projected cash flow.
 
-### 4. Management Dashboard
-- Monthly financial performance.
-- Expected versus required membership.
-- Revenue and expense monitoring.
-- Key business performance indicators.
+**Break-even analysis**
+- Seats required against seats expected in each month.
+- A target-profit view that shows the extra seats needed to reach a chosen profit.
+- A warning flag when expected seats fall below the required level.
 
-## Project Deliverables
+**Scenario analysis**
+- Drop-down switches for low, model estimate, and high cases, for fixed costs and for expected seats.
+- A what-if view for management decisions.
 
-- Financial Planning & Analysis Model (Excel)
-- Interactive Management Dashboard (Excel)
-- Project Walkthrough (Video)
+**Management dashboard**
+- Monthly view of members needed against members expected.
+- Revenue, costs, and surplus or shortfall for each month.
 
-## Purpose
+## Files
 
-To demonstrate how financial modelling and forecasting can support management in identifying potential shortfalls early, evaluating business performance, and making timely decisions.
+- Excel Model/FPA_Model_titled.xlsx: the full financial model.
+- Excel Model/Co-working plan 2027 dashboard.html: an interactive dashboard. Download the file and open it in a browser.
+- Presentation: the link to the project presentation is in this folder.
+
+## Tools
+
+Excel (formulas, drop-down switches, conditional formatting) and HTML (dashboard).
 
 ---
 
-**Developed by:** Zain Munir  
+**Developed by:** Zain Munir
 **Area:** Financial Planning & Analysis | Financial Modelling
